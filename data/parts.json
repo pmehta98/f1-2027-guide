@@ -1,0 +1,422 @@
+{
+  "season": 2027,
+  "regulationSource": "2027 FIA Formula 1 Technical Regulations (Section C)",
+  "dimensions": [
+    {
+      "id": "max-width",
+      "label": "Max. overall width",
+      "value": "1900 mm",
+      "article": "C2.3.1"
+    },
+    {
+      "id": "max-wheelbase",
+      "label": "Max. wheelbase",
+      "value": "3400 mm",
+      "article": "C2.3.3"
+    },
+    {
+      "id": "min-mass",
+      "label": "Min. mass (Qualifying)",
+      "value": "726 kg + tyres",
+      "article": "C4.1"
+    },
+    {
+      "id": "front-plank",
+      "label": "Front plank section (2027)",
+      "value": "600 mm",
+      "article": "C3.6.2"
+    }
+  ],
+  "categories": [
+    {
+      "id": "SSC",
+      "label": "FIA single supplier",
+      "fiaCode": "SSC",
+      "color": "#06b6d4"
+    },
+    {
+      "id": "DSC",
+      "label": "FIA-defined specification",
+      "fiaCode": "DSC",
+      "color": "#22c55e"
+    },
+    {
+      "id": "PU",
+      "label": "Homologated power unit",
+      "fiaCode": "PU",
+      "color": "#f97316"
+    },
+    {
+      "id": "TRC",
+      "label": "Transferable",
+      "fiaCode": "TRC",
+      "color": "#d946ef"
+    },
+    {
+      "id": "OSC",
+      "label": "Open source",
+      "fiaCode": "OSC",
+      "color": "#60a5fa"
+    },
+    {
+      "id": "LTC",
+      "label": "Team-designed",
+      "fiaCode": "LTC",
+      "color": "#2563eb"
+    }
+  ],
+  "parts": [
+    {
+      "id": "front-wing",
+      "name": "Front wing",
+      "layer": "bodywork",
+      "category": "LTC",
+      "summary": "Generates front downforce and conditions airflow around the front wheels, with active flaps for Straight and Corner Modes.",
+      "whoMakesIt": "Each team designs and manufactures its own exclusively.",
+      "designFreedom": "High",
+      "freedomScore": 4,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Features active movable flaps switching between Corner Mode and Straight Mode.",
+        "Endplate leading edges must use FIA anti-splinter carbon laminate (Article C3.19.1)."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "nose-cone",
+      "name": "Nose cone",
+      "layer": "bodywork",
+      "category": "LTC",
+      "summary": "Forward impact-absorbing aerodynamic structure linking the front wing to the survival cell.",
+      "whoMakesIt": "Each team designs and manufactures its own exclusively.",
+      "designFreedom": "High",
+      "freedomScore": 4,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Must pass FIA frontal impact and attachment load tests prior to competition.",
+        "Geometry is constrained by Section C bodywork envelopes and camera mounting zones."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "sidepods",
+      "name": "Sidepods",
+      "layer": "bodywork",
+      "category": "LTC",
+      "summary": "Sculpted lateral bodywork housing radiators and coolers while directing flow toward the rear.",
+      "whoMakesIt": "Each team designs and manufactures its own exclusively.",
+      "designFreedom": "High",
+      "freedomScore": 4,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Inlet geometry and undercut profiles must fit within Section C external bodywork volumes.",
+        "Supports cooling rejection required for the ICE, ERS, and ancillary systems."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "engine-cover",
+      "name": "Engine cover",
+      "layer": "bodywork",
+      "category": "LTC",
+      "summary": "Upper bodywork enclosing the power unit, airbox intake, and central cooling ducting.",
+      "whoMakesIt": "Each team designs and manufactures its own exclusively.",
+      "designFreedom": "High",
+      "freedomScore": 4,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Incorporates the roll structure integration zone and mandatory airbox intake openings.",
+        "Must comply with Section C surface continuity and shark-fin/spine limits."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "floor-diffuser",
+      "name": "Floor & diffuser",
+      "layer": "bodywork",
+      "category": "LTC",
+      "summary": "Underbody Venturi tunnels and rear diffuser that generate ground-effect suction and ride-height stability.",
+      "whoMakesIt": "Each team designs and manufactures its own exclusively.",
+      "designFreedom": "High",
+      "freedomScore": 4,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Maximum number of floor leading-edge devices is reduced from five to three for 2027.",
+        "Leading edge of the T-tray is moved backwards by 300 mm relative to 2026."
+      ],
+      "newFor2027": "Floor leading-edge device count is capped at three (down from five) and the T-tray leading edge shifts back by 300 mm to trim downforce."
+    },
+    {
+      "id": "rear-wing",
+      "name": "Rear wing",
+      "layer": "bodywork",
+      "category": "LTC",
+      "summary": "Rear aerodynamic assembly producing downforce and active drag reduction via movable elements.",
+      "whoMakesIt": "Each team designs and manufactures its own exclusively.",
+      "designFreedom": "High",
+      "freedomScore": 4,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Profile depth is roughly 20 mm shallower for 2027 to reduce overall drag and downforce.",
+        "Rear wing rotation brackets are prohibited under updated 2027 technical rules."
+      ],
+      "newFor2027": "The rear wing is roughly 20 mm shallower and rotation brackets are banned to curb peak downforce."
+    },
+    {
+      "id": "survival-cell",
+      "name": "Survival cell",
+      "layer": "internal",
+      "category": "LTC",
+      "summary": "Primary carbon-composite monocoque protecting the driver and anchoring suspension and fuel loads.",
+      "whoMakesIt": "Each team designs and manufactures its own exclusively.",
+      "designFreedom": "Moderate",
+      "freedomScore": 2,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Must satisfy FIA static and dynamic homologation intrusion and load tests.",
+        "Internal cockpit dimensions and egress clearances are strictly regulated."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "halo",
+      "name": "Halo",
+      "layer": "internal",
+      "category": "DSC",
+      "summary": "Titanium cockpit protection hoop engineered to deflect large debris away from the driver's head.",
+      "whoMakesIt": "Manufactured to an FIA-defined specification (DSC) by approved suppliers.",
+      "designFreedom": "None",
+      "freedomScore": 0,
+      "rules": [
+        "Classified as a Defined Specification Component (DSC) under Article C17.6 / Appendix C6.",
+        "Mandatory use of an FIA-approved specification; cannot be bypassed or duplicated.",
+        "Fairing allowances are strictly bounded by Section C survival-cell attachment rules."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "layer": "internal",
+      "category": "DSC",
+      "summary": "Reference underfloor skid assembly used by stewards to police minimum ride height and wear.",
+      "whoMakesIt": "Produced to an FIA-defined specification (DSC) with regulated titanium skid blocks.",
+      "designFreedom": "None",
+      "freedomScore": 0,
+      "rules": [
+        "Classified as a Defined Specification Component (DSC) under Article C17.6 / Appendix C6.",
+        "Front plank section is shortened from 900 mm to 600 mm for 2027 (Article C3.6.2).",
+        "Wear at designated measurement holes is inspected post-session for legality."
+      ],
+      "newFor2027": "The front section of the floor plank is reduced from 900 mm to 600 mm."
+    },
+    {
+      "id": "steering-wheel",
+      "name": "Steering wheel",
+      "layer": "internal",
+      "category": "LTC",
+      "summary": "Driver interface integrating display telemetry, rotary dials, paddles, and deployment controls.",
+      "whoMakesIt": "Each team designs and configures its own assembly around regulated electronics.",
+      "designFreedom": "Substantial",
+      "freedomScore": 3,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Must support quick-release extraction within FIA cockpit egress time limits.",
+        "Software and control mappings remain subject to FIA driver-aid restrictions."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "fuel-cell",
+      "name": "Fuel cell",
+      "layer": "internal",
+      "category": "DSC",
+      "summary": "Crash-resistant bladder and collector system storing sustainable racing fuel inside the chassis.",
+      "whoMakesIt": "Supplied to FIA-defined specification (DSC) by approved safety manufacturers.",
+      "designFreedom": "Minimal",
+      "freedomScore": 1,
+      "rules": [
+        "Classified as a Defined Specification Component (DSC) under Article C17.6 / Appendix C6.",
+        "Subject to FIA fuel-system sampling, flow-rate, and impact-resistance homologation.",
+        "Internal baffles and collector routing must prevent starvation under high lateral loads."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "ice",
+      "name": "Internal combustion engine (ICE)",
+      "layer": "internal",
+      "category": "PU",
+      "summary": "Four-stroke V6 power unit core burning sustainable fuel alongside electrical deployment.",
+      "whoMakesIt": "Homologated Power Unit (PU) manufacturer; teams may be works or customer.",
+      "designFreedom": "Minimal",
+      "freedomScore": 1,
+      "rules": [
+        "Classified under Homologated Power Unit (PU) provisions (Appendix C5 / C6).",
+        "Governed by 2026–2030 homologation, allocation limits, and fuel-flow regulations.",
+        "Operates in tandem with higher-output electrical harvesting and deployment targets."
+      ],
+      "newFor2027": "Power unit energy management and harvesting profiles are tuned further for 2027 to sustain battery charge across full-throttle stretches."
+    },
+    {
+      "id": "turbocharger",
+      "name": "Turbocharger",
+      "layer": "internal",
+      "category": "PU",
+      "summary": "Exhaust-driven compressor pressurizing intake charge air for the V6 internal combustion engine.",
+      "whoMakesIt": "Homologated Power Unit (PU) manufacturer.",
+      "designFreedom": "Minimal",
+      "freedomScore": 1,
+      "rules": [
+        "Classified under Homologated Power Unit (PU) provisions (Appendix C5 / C6).",
+        "Subject to boost-pressure, material, and pool allocation controls.",
+        "Packaged with the ICE and exhaust manifold within regulated thermal boundaries."
+      ],
+      "newFor2027": "Power unit operating envelopes for 2027 refine boost and energy-balance targets alongside updated deployment rules."
+    },
+    {
+      "id": "mgu-k",
+      "name": "MGU-K",
+      "layer": "internal",
+      "category": "PU",
+      "summary": "Kinetic motor-generator recovering braking energy and delivering electrical drive torque.",
+      "whoMakesIt": "Homologated Power Unit (PU) manufacturer.",
+      "designFreedom": "Minimal",
+      "freedomScore": 1,
+      "rules": [
+        "Classified under Homologated Power Unit (PU) provisions (Appendix C5 / C6).",
+        "Subject to FIA electrical power, harvesting, and deployment limits.",
+        "Boost and overtake electrical modes are restricted in low-grip/wet conditions for 2027."
+      ],
+      "newFor2027": "Peak energy harvesting and low-grip deployment safeguards are updated for 2027, including disabling overtake mode in poor visibility."
+    },
+    {
+      "id": "energy-store",
+      "name": "Energy store (ES)",
+      "layer": "internal",
+      "category": "PU",
+      "summary": "High-voltage battery pack storing recovered kinetic energy for lap-by-lap deployment.",
+      "whoMakesIt": "Homologated Power Unit (PU) manufacturer.",
+      "designFreedom": "Minimal",
+      "freedomScore": 1,
+      "rules": [
+        "Classified under Homologated Power Unit (PU) provisions (Appendix C5 / C6).",
+        "Must meet strict FIA safety, crash-structure, and state-of-charge telemetry rules.",
+        "Pool limits apply across the championship season under Appendix C5."
+      ],
+      "newFor2027": "Updated 2027 energy-harvesting calibration aims to keep the energy store fuller for longer over a racing lap."
+    },
+    {
+      "id": "exhaust",
+      "name": "Exhaust system",
+      "layer": "internal",
+      "category": "PU",
+      "summary": "Primary headers and tailpipe routing combustion gases away from the turbine and rear bodywork.",
+      "whoMakesIt": "Homologated Power Unit (PU) manufacturer with team packaging integration.",
+      "designFreedom": "Minimal",
+      "freedomScore": 1,
+      "rules": [
+        "Classified under Homologated Power Unit (PU) / Section C exhaust perimeter rules.",
+        "Tailpipe exit position and angle are constrained to limit aerodynamic blowing.",
+        "Must withstand thermal cycling and FIA acoustic/safety inspections."
+      ],
+      "newFor2027": "Exhaust and power-unit integration continue under 2027 energy-management and bodywork-clearance refinements."
+    },
+    {
+      "id": "gearbox",
+      "name": "Gearbox",
+      "layer": "internal",
+      "category": "TRC",
+      "summary": "Multi-speed transmission and internals transferring power unit torque to the rear driveshafts.",
+      "whoMakesIt": "Transferable Component (TRC) that can be supplied or acquired across teams under FIA rules.",
+      "designFreedom": "Moderate",
+      "freedomScore": 2,
+      "rules": [
+        "Classified as a Transferable Component (TRC) under Article C17 / Appendix C6.",
+        "Gearbox homologation is removed for 2027, allowing continued development.",
+        "Must satisfy FIA ratio, shift-actuation, and reliability allocation rules."
+      ],
+      "newFor2027": "Gearbox homologation is removed for 2027, enabling ongoing development by manufacturers."
+    },
+    {
+      "id": "front-suspension",
+      "name": "Front suspension",
+      "layer": "running-gear",
+      "category": "LTC",
+      "summary": "Wishbones, push/pull rods, and inboard springs/dampers locating the front wheels and steering.",
+      "whoMakesIt": "Each team designs and manufactures its own layout.",
+      "designFreedom": "High",
+      "freedomScore": 4,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Must incorporate FIA-mandated tethers and anti-intrusion retention elements.",
+        "Kinematic geometry is bound by Section C suspension-member fairing limits."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "rear-suspension",
+      "name": "Rear suspension",
+      "layer": "running-gear",
+      "category": "LTC",
+      "summary": "Rear linkage and inboard damping architecture controlling squat, anti-lift, and traction.",
+      "whoMakesIt": "Each team designs and manufactures its own layout.",
+      "designFreedom": "High",
+      "freedomScore": 4,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Interfaces with the gearbox casing and rear crash structure under FIA load checks.",
+        "Aerodynamic fairings on suspension arms must follow Section C geometry rules."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "brakes",
+      "name": "Brakes",
+      "layer": "running-gear",
+      "category": "LTC",
+      "summary": "Carbon-carbon discs, pads, calipers, and cooling ducts decelerating the car under regenerative braking.",
+      "whoMakesIt": "Teams design cooling/ducting and select approved friction hardware within FIA limits.",
+      "designFreedom": "Substantial",
+      "freedomScore": 3,
+      "rules": [
+        "Classified as a Listed Team Component (LTC) under Article C17 / Appendix C6.",
+        "Brake-by-wire and hydraulic backup systems must meet FIA failure-mode standards.",
+        "Ducting geometry is constrained by wheel-wake and Section C bodywork regulations."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "wheel-rims",
+      "name": "Wheel rims",
+      "layer": "running-gear",
+      "category": "SSC",
+      "summary": "Standardized wheels supporting the tyres and retaining wheel covers and retention hardware.",
+      "whoMakesIt": "FIA Single Supplier Component (SSC) provided to all competitors.",
+      "designFreedom": "None",
+      "freedomScore": 0,
+      "rules": [
+        "Classified as a Single Supplier Component (SSC) under Article C17 / Appendix C6.",
+        "Dimensions, retention nuts, and wheel-cover interfaces are strictly standardized.",
+        "Cannot be modified for aerodynamic advantage outside permitted covers."
+      ],
+      "newFor2027": null
+    },
+    {
+      "id": "tyres",
+      "name": "Tyres",
+      "layer": "running-gear",
+      "category": "SSC",
+      "summary": "Pneumatic slick and wet racing compounds providing mechanical grip and thermal load transfer.",
+      "whoMakesIt": "Appointed FIA Single Supplier (SSC) for the championship.",
+      "designFreedom": "None",
+      "freedomScore": 0,
+      "rules": [
+        "Classified as a Single Supplier Component (SSC) under Article C17 / Appendix C6.",
+        "Minimum pressures, camber limits, and compound allocations are set per event.",
+        "Blanket/heating procedures and barcode tracking are enforced by the FIA."
+      ],
+      "newFor2027": null
+    }
+  ]
+}

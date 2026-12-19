@@ -1,0 +1,329 @@
+// Dark studio scene: renderer, environment, lights, reflective floor, controls, camera rig and the car.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { buildF1Car } from './buildF1Car.js';
+import { CAMERA_PRESETS, DEFAULT_PRESET, ABOVE_FLOOR_MAX_POLAR } from './cameraPresets.js';
+
+const BG = new THREE.Color('#07080a');
+
+function radialTexture(stops, size = 512) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  stops.forEach(([o, col]) => g.addColorStop(o, col));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+export function createStudio(container, { onPresetChange } = {}) {
+  const width = () => Math.max(container.clientWidth, 1);
+  const height = () => Math.max(container.clientHeight, 1);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // --- renderer -------------------------------------------------------------------------------
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(width(), height());
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.domElement.style.display = 'block';
+  renderer.domElement.style.outline = 'none';
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = BG;
+
+  // RoomEnvironment for believable carbon / metal reflections (not shown as the background).
+  // Its walls and props are darkened before baking so only the light panels reflect: a dark studio
+  // with softboxes, rather than a grey room that would turn the clear-coat silver at grazing angles.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const darkened = new Set();
+  room.traverse((o) => {
+    if (!o.isMesh || darkened.has(o.material)) return;
+    if (o.material.isMeshStandardMaterial) o.material.color.multiplyScalar(0.08);
+    // emitter panels are very hot (20–100); scaled down they read as crisp softbox highlights
+    // instead of washing whole surfaces white. The overhead panel is tamed the most.
+    else if (o.material.emissiveIntensity !== undefined) {
+      o.material.emissiveIntensity *= o.material.emissiveIntensity >= 100 ? 0.12 : 0.22;
+    }
+    darkened.add(o.material);
+  });
+  const envTexture = pmrem.fromScene(room, 0.04).texture;
+  room.dispose?.();
+  scene.environment = envTexture;
+  scene.environmentIntensity = 0.55;
+
+  // --- camera + controls ----------------------------------------------------------------------
+  const camera = new THREE.PerspectiveCamera(32, width() / height(), 0.05, 120);
+  const start = CAMERA_PRESETS.find((p) => p.id === DEFAULT_PRESET);
+  camera.position.set(...start.position);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(...start.target);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.rotateSpeed = 0.6;
+  controls.zoomSpeed = 0.8;
+  controls.panSpeed = 0.6;
+  controls.screenSpacePanning = true;
+  controls.minDistance = 2.2;
+  controls.maxDistance = 16;
+  controls.maxPolarAngle = ABOVE_FLOOR_MAX_POLAR;
+  controls.update();
+
+  // --- lights ---------------------------------------------------------------------------------
+  RectAreaLightUniformsLib.init();
+
+  const key = new THREE.DirectionalLight('#ffffff', 2.4);
+  key.position.set(-4.5, 7, 4.5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -4;
+  key.shadow.camera.right = 4;
+  key.shadow.camera.top = 4;
+  key.shadow.camera.bottom = -4;
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 20;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.015;
+  key.shadow.radius = 4;
+  scene.add(key);
+
+  // Rim light follows the camera: always behind the car from the viewer's side, so it outlines the
+  // silhouette from every angle instead of front-lighting the car when the camera moves behind it.
+  const rim = new THREE.DirectionalLight('#cfe1ff', 2.4);
+  scene.add(rim, rim.target);
+  const _viewDir = new THREE.Vector3();
+  const _side = new THREE.Vector3();
+  const updateRim = () => {
+    _viewDir.subVectors(controls.target, camera.position).setY(0);
+    if (_viewDir.lengthSq() < 1e-6) _viewDir.set(1, 0, 0); // straight-down top view
+    _viewDir.normalize();
+    _side.set(-_viewDir.z, 0, _viewDir.x);
+    rim.target.position.copy(controls.target);
+    rim.position.copy(controls.target).addScaledVector(_viewDir, 6).addScaledVector(_side, 2.2).add(_up35);
+  };
+  const _up35 = new THREE.Vector3(0, 3.5, 0);
+
+  // The environment turns with the camera (turntable-studio style) so reflections look like the
+  // hero 3/4 view from every angle; RoomEnvironment is much brighter on one side otherwise.
+  const heroAzimuth = Math.atan2(start.position[0] - start.target[0], start.position[2] - start.target[2]);
+  const updateEnvRotation = () => {
+    const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+    scene.environmentRotation.y = az - heroAzimuth;
+  };
+
+  const fill = new THREE.DirectionalLight('#ffe8d2', 0.5);
+  fill.position.set(6, 1.8, 3);
+  scene.add(fill);
+
+  // faint bounce from the studio floor so the underside reads in the Under view
+  const bounce = new THREE.HemisphereLight('#000000', '#5c6573', 1.6);
+  scene.add(bounce);
+  // inspection light for the Under view (only on while the camera is below the floor)
+  const underLight = new THREE.DirectionalLight('#dfe8ff', 2.6);
+  underLight.position.set(-2.5, -6, 2);
+  underLight.visible = false;
+  scene.add(underLight);
+
+  // long overhead softbox: gives the clear-coat its studio highlight streak
+  const softbox = new THREE.RectAreaLight('#ffffff', 1.2, 1.4, 6.5);
+  softbox.position.set(0, 4.2, 0);
+  softbox.lookAt(0, 0, 0);
+  scene.add(softbox);
+
+  // --- floor ----------------------------------------------------------------------------------
+  const floorRadius = 16;
+  const reflector = new Reflector(new THREE.CircleGeometry(floorRadius, 96), {
+    clipBias: 0.003,
+    textureWidth: width() * dpr,
+    textureHeight: height() * dpr,
+    color: 0x8a909a,
+  });
+  reflector.rotation.x = -Math.PI / 2;
+  reflector.renderOrder = 0;
+  scene.add(reflector);
+
+  const grid = new THREE.GridHelper(20, 40, '#3a414d', '#20252d');
+  grid.material.transparent = true;
+  grid.material.opacity = 0.55;
+  grid.material.depthWrite = false;
+  grid.position.y = 0.0006;
+  grid.renderOrder = 1;
+  scene.add(grid);
+
+  // dark veil over the mirror: lets ~30% reflection through near the car, fades to pure background
+  const veil = new THREE.Mesh(
+    new THREE.CircleGeometry(floorRadius, 96),
+    new THREE.MeshBasicMaterial({
+      color: BG,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      alphaMap: radialTexture([
+        [0, '#d6d6d6'],
+        [0.2, '#dedede'],
+        [0.42, '#f4f4f4'],
+        [0.6, '#ffffff'],
+      ]),
+    }),
+  );
+  veil.rotation.x = -Math.PI / 2;
+  veil.position.y = 0.0012;
+  veil.renderOrder = 2;
+  scene.add(veil);
+
+  // soft contact shadow under the car
+  const contact = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 6.6),
+    new THREE.MeshBasicMaterial({
+      color: '#000000',
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.75,
+      alphaMap: radialTexture([
+        [0, '#ffffff'],
+        [0.5, '#7a7a7a'],
+        [1, '#000000'],
+      ]),
+    }),
+  );
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.y = 0.0018;
+  contact.renderOrder = 3;
+  scene.add(contact);
+
+  const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  shadowCatcher.rotation.x = -Math.PI / 2;
+  shadowCatcher.position.y = 0.0024;
+  shadowCatcher.receiveShadow = true;
+  shadowCatcher.renderOrder = 4;
+  scene.add(shadowCatcher);
+
+  // --- car ------------------------------------------------------------------------------------
+  const car = buildF1Car();
+  scene.add(car.root);
+
+  // --- camera rig (smooth preset transitions) -------------------------------------------------
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let tween = null;
+  let activePreset = DEFAULT_PRESET;
+
+  function flyTo(id, { duration = 1.35 } = {}) {
+    const preset = CAMERA_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    activePreset = id;
+    onPresetChange?.(id);
+
+    const t0 = controls.target.clone();
+    const t1 = new THREE.Vector3(...preset.target);
+    const s0 = new THREE.Spherical().setFromVector3(camera.position.clone().sub(t0));
+    const s1 = new THREE.Spherical().setFromVector3(new THREE.Vector3(...preset.position).sub(t1));
+    let dTheta = s1.theta - s0.theta;
+    dTheta = ((((dTheta + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
+
+    controls.maxPolarAngle = Math.PI; // free during the move (Under view goes below the floor)
+    tween = {
+      t0, t1, s0, s1, dTheta,
+      start: performance.now(),
+      duration: reducedMotion ? 0 : duration * 1000,
+      maxPolar: preset.allowUnder ? Math.PI : ABOVE_FLOOR_MAX_POLAR,
+    };
+  }
+
+  const _sph = new THREE.Spherical();
+  function stepTween(now) {
+    const k = tween.duration === 0 ? 1 : Math.min((now - tween.start) / tween.duration, 1);
+    const e = easeInOutCubic(k);
+    controls.target.lerpVectors(tween.t0, tween.t1, e);
+    _sph.radius = THREE.MathUtils.lerp(tween.s0.radius, tween.s1.radius, e);
+    _sph.phi = THREE.MathUtils.lerp(tween.s0.phi, tween.s1.phi, e);
+    _sph.theta = tween.s0.theta + tween.dTheta * e;
+    camera.position.setFromSpherical(_sph).add(controls.target);
+    camera.lookAt(controls.target);
+    if (k >= 1) {
+      controls.maxPolarAngle = tween.maxPolar;
+      tween = null;
+      controls.update();
+    }
+  }
+
+  // any manual orbit cancels an in-flight transition
+  const onControlStart = () => {
+    if (tween) {
+      controls.maxPolarAngle = tween.maxPolar;
+      tween = null;
+    }
+  };
+  controls.addEventListener('start', onControlStart);
+
+  // --- resize + loop --------------------------------------------------------------------------
+  const resize = () => {
+    const w = width();
+    const h = height();
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    reflector.getRenderTarget().setSize(w * dpr, h * dpr);
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(container);
+
+  renderer.setAnimationLoop((now) => {
+    if (tween) stepTween(now);
+    else controls.update();
+    updateRim();
+    updateEnvRotation();
+    // floor dressing is one-sided; hide it when looking up from underneath
+    const above = camera.position.y > 0.001;
+    reflector.visible = grid.visible = veil.visible = contact.visible = shadowCatcher.visible = above;
+    underLight.visible = !above;
+    renderer.render(scene, camera);
+  });
+
+  function dispose() {
+    renderer.setAnimationLoop(null);
+    ro.disconnect();
+    controls.removeEventListener('start', onControlStart);
+    controls.dispose();
+    const textures = new Set();
+    scene.traverse((o) => {
+      o.geometry?.dispose();
+      const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      for (const m of mats) {
+        for (const v of Object.values(m)) if (v?.isTexture) textures.add(v);
+        m.dispose();
+      }
+    });
+    textures.forEach((t) => t.dispose());
+    reflector.dispose();
+    envTexture.dispose();
+    pmrem.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+  }
+
+  return {
+    scene,
+    camera,
+    controls,
+    renderer,
+    car,
+    flyTo,
+    getActivePreset: () => activePreset,
+    dispose,
+  };
+}
