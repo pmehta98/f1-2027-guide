@@ -159,10 +159,11 @@ function buildFrontWing(g, M) {
   const N = 31;
   const xs = Array.from({ length: N }, (_, i) => -HALF + (2 * HALF * i) / (N - 1));
   const elements = [
-    { c: (s) => 0.27 - 0.05 * s, a: (s) => 3 + 3 * s, t: 0.09, m: -0.05, mat: M.paint },
-    { c: (s) => 0.15 - 0.02 * s, a: (s) => 10 + 6 * s, t: 0.1, m: -0.06, mat: M.paintSatin },
-    { c: () => 0.12, a: (s) => 18 + 8 * s, t: 0.1, m: -0.06, mat: M.paint },
-    { c: (s) => 0.1 + 0.02 * s, a: (s) => 26 + 10 * s, t: 0.1, m: -0.06, mat: M.paintSatin },
+    // mainplane + three thin, layered flaps in dark satin carbon
+    { c: (s) => 0.27 - 0.05 * s, a: (s) => 3 + 3 * s, t: 0.075, m: -0.05, mat: M.wingCarbon },
+    { c: (s) => 0.13 - 0.02 * s, a: (s) => 11 + 6 * s, t: 0.06, m: -0.06, mat: M.wingCarbon },
+    { c: () => 0.11, a: (s) => 19 + 8 * s, t: 0.055, m: -0.06, mat: M.wingCarbon },
+    { c: (s) => 0.095 + 0.02 * s, a: (s) => 27 + 10 * s, t: 0.05, m: -0.06, mat: M.wingCarbon },
   ];
   const all = [];
   elements.forEach((e, k) => {
@@ -223,7 +224,7 @@ function buildNoseCone(g, M) {
     ],
     { samples: 10, radial: 40 },
   );
-  g.add(mesh(nose, M.paint));
+  g.add(mesh(nose, M.livery));
   // FIA camera housings on the nose flanks
   for (const s of [1, -1]) {
     g.add(mesh(rbox(0.03, 0.022, 0.09, 0.008), M.carbon, { x: s * 0.125, y: 0.33, z: 2.18, ry: s * 0.12 }));
@@ -243,7 +244,7 @@ function buildSidepods(g, M) {
       ],
       { samples: 10, radial: 56 },
     );
-    side.add(mesh(pod, M.paint));
+    side.add(mesh(pod, M.livery));
     // radiator inlet mouth
     const inlet = new THREE.Mesh(new THREE.CircleGeometry(1, 40), M.opening);
     inlet.scale.set(0.125, 0.062, 1);
@@ -264,35 +265,38 @@ function buildEngineCover(g, M) {
       { z: -0.16, w: 0.13, yc: 0.84, ht: 0.13, hb: 0.14, n: 2.4 },
       { z: -0.22, w: 0.18, yc: 0.78, ht: 0.19, hb: 0.14, n: 2.4 },
       { z: -0.34, w: 0.3, yc: 0.62, ht: 0.35, hb: 0.42, n: 2.4 },
-      { z: -0.7, w: 0.3, yc: 0.52, ht: 0.36, hb: 0.36, n: 2.4 },
-      { z: -1.1, w: 0.285, yc: 0.45, ht: 0.27, hb: 0.34, n: 2.5 },
-      { z: -1.35, w: 0.245, yc: 0.44, ht: 0.22, hb: 0.32, n: 2.5 },
-      { z: -1.6, w: 0.18, yc: 0.43, ht: 0.18, hb: 0.27, n: 2.4 },
-      { z: -1.9, w: 0.13, yc: 0.43, ht: 0.125, hb: 0.2, n: 2.4 },
-      { z: -2.12, w: 0.08, yc: 0.44, ht: 0.075, hb: 0.08, n: 2.2 },
+      { z: -0.62, w: 0.3, yc: 0.53, ht: 0.36, hb: 0.37, n: 2.4 },
+      { z: -0.95, w: 0.28, yc: 0.47, ht: 0.3, hb: 0.35, n: 2.5 },
+      { z: -1.2, w: 0.25, yc: 0.45, ht: 0.24, hb: 0.33, n: 2.5 },
+      { z: -1.42, w: 0.2, yc: 0.44, ht: 0.2, hb: 0.3, n: 2.4 },
+      { z: -1.65, w: 0.145, yc: 0.43, ht: 0.16, hb: 0.25, n: 2.3 },
+      { z: -1.9, w: 0.105, yc: 0.43, ht: 0.12, hb: 0.19, n: 2.2 },
+      { z: -2.12, w: 0.07, yc: 0.44, ht: 0.075, hb: 0.08, n: 2.1 },
     ],
     { samples: 10, radial: 56 },
   );
-  g.add(mesh(cover, M.paint));
+  g.add(mesh(cover, M.livery));
   // airbox (roll-hoop intake) mouth
   const airbox = new THREE.Mesh(new THREE.CircleGeometry(1, 40), M.opening);
   airbox.scale.set(0.08, 0.07, 1);
   airbox.position.set(0, 0.865, -0.157);
   g.add(airbox);
-  // shark fin
-  const fin = smoothSidePlateGeometry(
+  // shark fin: thin carbon blade with a crisp, swept trailing point
+  const fin = sidePlateGeometry(
     [
-      [-0.42, 0.9],
-      [-0.5, 0.965],
-      [-1.3, 0.93],
-      [-1.82, 0.72],
-      [-1.95, 0.58],
-      [-1.55, 0.6],
-      [-0.6, 0.82],
+      [-0.4, 0.88],
+      [-0.48, 0.968],
+      [-1.0, 0.962],
+      [-1.55, 0.9],
+      [-1.98, 0.76],
+      [-1.86, 0.6],
+      [-1.4, 0.62],
+      [-0.7, 0.8],
     ],
-    0.006,
+    0.004,
+    { bevel: 0.0008 },
   );
-  g.add(mesh(fin, M.paintSatin, { x: -0.003 }));
+  g.add(mesh(fin, M.carbon, { x: -0.002 }));
   // engine-cover exit louvres
   for (const s of [1, -1]) {
     for (let i = 0; i < 4; i++) {
@@ -407,8 +411,8 @@ function buildRearWing(g, M) {
     const s = Math.abs(p.x) / HALF;
     return { x: p.x, c: 0.13, a: 32 - 3 * s, y: p.y + p.c * Math.sin(a) + 0.012, z: p.z - p.c * Math.cos(a) + 0.015 };
   });
-  g.add(mesh(wingGeometry(main, { t: 0.1, m: -0.06 }), M.paint));
-  g.add(mesh(wingGeometry(flap, { t: 0.1, m: -0.06 }), M.paintSatin));
+  g.add(mesh(wingGeometry(main, { t: 0.09, m: -0.06 }), M.wingCarbon));
+  g.add(mesh(wingGeometry(flap, { t: 0.08, m: -0.06 }), M.wingCarbon));
 
   addSides(g, 'rear-wing-endplate', 0, (s) => {
     const plate = smoothSidePlateGeometry(
@@ -461,7 +465,7 @@ function buildSurvivalCell(g, M) {
     ],
     { samples: 10, radial: 56 },
   );
-  g.add(mesh(tub, M.paint));
+  g.add(mesh(tub, M.livery));
 
   // cockpit side walls
   addSides(g, 'cockpit-wall', 0, (s) => {
@@ -473,12 +477,12 @@ function buildSurvivalCell(g, M) {
       ],
       { samples: 8, radial: 32 },
     );
-    s.add(mesh(wall, M.paint));
+    s.add(mesh(wall, M.livery));
     // headrest side pad
     s.add(mesh(rbox(0.07, 0.12, 0.26, 0.025), M.foam, { x: 0.255, y: 0.62, z: -0.02 }));
     // rear-view mirror
-    s.add(strutMesh(V(0.38, 0.7, 0.33), V(0.47, 0.745, 0.31), M.paint, { rx: 0.008, rz: 0.018 }));
-    s.add(mesh(rbox(0.15, 0.055, 0.05, 0.015), M.paint, { x: 0.5, y: 0.75, z: 0.31 }));
+    s.add(strutMesh(V(0.38, 0.7, 0.33), V(0.47, 0.745, 0.31), M.livery, { rx: 0.008, rz: 0.018 }));
+    s.add(mesh(rbox(0.15, 0.055, 0.05, 0.015), M.livery, { x: 0.5, y: 0.75, z: 0.31 }));
     s.add(mesh(rbox(0.13, 0.042, 0.004, 0.002), M.mirror, { x: 0.5, y: 0.75, z: 0.284 }));
   });
   g.children.filter((c) => c.userData.side).forEach((c) => delete c.userData.explodeOffset);
@@ -821,7 +825,7 @@ function buildTyres(g, M) {
       return revolveX(pts, 96, { closed: false });
     };
     for (const sign of [1, -1]) {
-      c.add(mesh(band(0.296, 0.309, sign), M.softRed, { x: ax.x, y: ax.y, z: ax.z }));
+      c.add(mesh(band(0.296, 0.309, sign), M.tyreStripe, { x: ax.x, y: ax.y, z: ax.z }));
     }
   });
 }

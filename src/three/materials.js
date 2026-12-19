@@ -69,21 +69,22 @@ export function createMaterials() {
   twill.repeat.set(18, 18);
 
   const M = {
-    // Gloss graphite livery
-    paint: new THREE.MeshPhysicalMaterial({
-      color: '#262a32',
-      metalness: 0.15,
-      roughness: 0.3,
-      clearcoat: 1,
-      clearcoatRoughness: 0.1,
+    // Deep satin metallic crimson livery (nose, survival cell, sidepods, engine cover)
+    livery: new THREE.MeshPhysicalMaterial({
+      color: '#5c0b16',
+      metalness: 0.55,
+      roughness: 0.36,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.22,
     }),
-    // Slightly lighter satin accent for wing elements
-    paintSatin: new THREE.MeshPhysicalMaterial({
-      color: '#2c3038',
-      metalness: 0.15,
-      roughness: 0.46,
-      clearcoat: 0.6,
-      clearcoatRoughness: 0.2,
+    // Dark satin carbon for the wings
+    wingCarbon: new THREE.MeshPhysicalMaterial({
+      color: '#3d4149',
+      map: twill,
+      metalness: 0.1,
+      roughness: 0.58,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.4,
     }),
     carbon: new THREE.MeshPhysicalMaterial({
       color: '#ffffff',
@@ -117,7 +118,8 @@ export function createMaterials() {
 
     rubber: new THREE.MeshStandardMaterial({ color: '#141414', metalness: 0, roughness: 0.86 }),
     tread: new THREE.MeshStandardMaterial({ color: '#101010', metalness: 0, roughness: 0.78 }),
-    softRed: new THREE.MeshStandardMaterial({
+    // sidewall compound stripe (colour set by the compound switcher)
+    tyreStripe: new THREE.MeshStandardMaterial({
       color: '#e10600',
       emissive: '#3a0200',
       roughness: 0.55,
